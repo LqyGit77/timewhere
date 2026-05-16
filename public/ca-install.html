@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>安装证书</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:sans-serif;padding:20px;max-width:400px;margin:auto;text-align:center}
+button{padding:14px 28px;font-size:16px;background:#d48430;color:#fff;border:none;border-radius:10px;cursor:pointer;width:100%}
+pre{background:#f5f5f5;padding:12px;border-radius:8px;font-size:11px;word-break:break-all;text-align:left;display:none}
+</style>
+</head>
+<body>
+<h2>安装 CA 证书</h2>
+<p style="color:#666;margin-bottom:24px">点击按钮下载证书文件，然后去设置中安装</p>
+<button onclick="download()">下载证书 ca.crt</button>
+<p id="status" style="margin-top:16px;color:#999"></p>
+<hr style="margin:24px 0">
+<h4>如果下载失败，手动复制下面内容保存为 ca.crt</h4>
+<pre id="cert">LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tDQpNSUlETlRDQ0FoMmdBd0lCQWdJVVNoNnZvRUJwS3BxOFNjRkIzZXBXL2JPNDZlY3dEUVlKS29aSWh2Y05BUUVMDQpCUUF3S2pFTE1Ba0dBMVVFQmhNQ1EwNHhHekFaQmdOVkJBb01FbFJwYldWWGFHVnlaU0JNYjJOaGJDQkRRVEFlDQpGdzB5TmpBMU1UVXhOVEl6TURkYUZ3MHpOakExTVRJeE5USXpNRGRhTUNveEN6QUpCZ05WQkFZVEFrTk9NUnN3DQpHUVlEVlFRS0RCSlVhVzFsVjJobGNtVWdURzlqWVd3Z1EwRXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCDQpEd0F3Z2dFS0FvSUJBUUNYMnowYTkzSi9CMUFLdXVSNUg1R04vZDBPZXlhaTRKU0R3Rm1yWDRuK1FBRnBQOXlvDQpYTEVtQnJtYXVrVmFyaE51MTN2OVM1Slk3Q1IvTlNQcW1ENmxRdEZzd05RRm82T1R0U3Y0dmVrZU9SOXRqc1Q0DQpwcTlQVHNtUEV1V3hSMGJCMnRteXhJWGM1QytQM1QwYkRnTEdzbVg3QWdvUGtocTlJZ0ZwMmVWemFaZUp1N3FODQo3MFBGY1VjOFhwR0Rtd2FRQXJhNFlCdHVJK0tlSUJ2MU9TcGFrVzh2ZklHencxSDRkbU4xVVJxZG9sd1ZFUzVMDQp4T2FxYk5iTlB1Y2NqYjIwWVdIaTRGTU5CeUpGVHlhMG5odC91MkJTNjhwem9JaTFTb0pRaWgxVkxsZUUxdW1qDQprc2lTVUFIOEkwcURYSTE5a1hrZnFYZ2Fidytja21PZk5PakJBZ01CQUFHalV6QlJNQjBHQTFVZERnUVdCQlFKDQpXQ2l5QnNIYm81VXN4MEh2UkluOW9xR0duekFmQmdOVkhTTUVHREFXZ0JRSldDaXlCc0hibzVVc3gwSHZSSW45DQpvcUdHbnpBUEJnTlZIUk1CQWY4RUJUQURBUUgvTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFBSExvRTdOTkVPDQpMb0IzQ08wajhWL3VQSDJXYk55Z2IvcjZmZWhvN3FoakNwRVZGekhmaDNCT0hMd1dPWjhldWNHZmdlWXVYVkg5DQp3NTBuU1prRFIzY3dhQ1UzTXFLTHN6TWdMMjVLSHgwUlJKQUw0M1FxdklrcW5BVlpuNHNacGpWOUFrcG5hOVpKDQpBeExvVGxiQ0dkMEFOeER0S3VpZktvRlF3bnFOaFp0bWpQUlVqQXV2NUxPZGRWMGlqRXppUHkyRWg5NDhYZ2FBDQpMa2x4M0FXalpVZWhxN2ZxZzRTVUxlZFdjMklQcXJnY1BNQ3hDaURRaFYzUXpBSjJBSVd5VzROTUNYMlovTS9HDQpLMEd2OHY1aVlGQWEyRDJRTWltY2kzNUdsQkltKzZvZ1g3QjFUaDNUR0JrVWhrZzc2QzBxL1R4UXpwazczQy81DQpoNHFMWWs2NW04YWkNCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0NCg==</pre>
+<button onclick="showCert()" style="background:#555;margin-top:8px">显示证书内容</button>
+<script>
+function download(){
+  var base64=document.getElementById('cert').textContent.trim();
+  try{
+    var raw=atob(base64);
+    var arr=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+    var blob=new Blob([arr],{type:'application/x-x509-ca-cert'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download='ca.crt';
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById('status').textContent='下载已触发！请去通知栏查看';
+  }catch(e){
+    document.getElementById('status').textContent='下载失败: '+e.message;
+    showCert();
+  }
+}
+function showCert(){
+  var pre=document.getElementById('cert');
+  pre.style.display=pre.style.display==='none'?'block':'none';
+}
+</script>
+</body>
+</html>

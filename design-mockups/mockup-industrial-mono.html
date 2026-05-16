@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeWhere - Industrial Mono</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e8e6e1;color:#2a2826;font-family:'Barlow',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(0,0,0,0.015) 30px,rgba(0,0,0,0.015) 31px);pointer-events:none;z-index:0}
+.app-container{display:flex;min-height:100vh;position:relative;z-index:1}
+/* Sidebar */
+.sidebar{width:200px;background:#d4d0c8;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;border-right:2px solid rgba(42,40,38,0.12)}
+.sidebar-logo{padding:36px 20px 24px;border-bottom:2px solid rgba(42,40,38,0.06)}
+.logo-ind{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#2a2826;letter-spacing:4px;text-transform:uppercase}
+.logo-ind-sub{font-size:9px;color:rgba(42,40,38,0.2);letter-spacing:3px;font-weight:300;margin-top:2px}
+.sidebar-nav{padding:16px 8px;flex:1}
+.nav-item-ind{display:flex;align-items:center;gap:8px;padding:10px 12px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:400;color:rgba(42,40,38,0.25);cursor:pointer;letter-spacing:2px;text-transform:uppercase;border-left:3px solid transparent;transition:all 0.15s}
+.nav-item-ind:hover{color:rgba(42,40,38,0.5)}
+.nav-item-ind.active{color:#2a2826;border-left-color:#2a2826;font-weight:600}
+.sidebar-footer{padding:20px;border-top:2px solid rgba(42,40,38,0.06);font-size:8px;color:rgba(42,40,38,0.1);letter-spacing:3px;text-transform:uppercase;font-weight:300}
+/* Main */
+.main-content{flex:1;margin-left:200px;display:flex;flex-direction:column}
+/* Header */
+.header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:2px solid rgba(42,40,38,0.06);background:rgba(232,230,225,0.8)}
+.header-title-ind{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:400;color:rgba(42,40,38,0.12);letter-spacing:4px;text-transform:uppercase}
+.timer-ind{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:13px;color:rgba(42,40,38,0.3);font-weight:400}
+.timer-ind .dot{width:5px;height:5px;background:#2a2826;opacity:0.3}
+.timer-ind .time-ind{color:rgba(42,40,38,0.5)}
+/* Dashboard */
+.dashboard{max-width:900px;margin:0 auto;padding:36px 28px 80px;width:100%}
+.section-title-ind{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:#2a2826;letter-spacing:4px;text-transform:uppercase;margin-bottom:16px;border-bottom:3px solid #2a2826;padding-bottom:4px;display:inline-block}
+.section-title-ind.light{color:rgba(42,40,38,0.08);border-bottom-color:rgba(42,40,38,0.08)}
+/* Hero */
+.hero{padding:20px 0 24px;margin-bottom:24px;border-bottom:2px solid rgba(42,40,38,0.06)}
+.hero-inner-ind{display:flex;justify-content:space-between;align-items:flex-end}
+.hero-main-ind{display:flex;align-items:baseline;gap:6px}
+.hero-number-ind{font-family:'Barlow Condensed',sans-serif;font-size:64px;font-weight:700;color:#2a2826;line-height:1;letter-spacing:-2px}
+.hero-unit-ind{font-size:16px;font-weight:300;color:rgba(42,40,38,0.15);font-family:'Barlow',sans-serif}
+.hero-meta-ind{text-align:right}
+.hero-apps-ind{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:400;color:rgba(42,40,38,0.2);letter-spacing:2px;text-transform:uppercase}
+.hero-comp-ind{font-size:11px;color:rgba(42,40,38,0.1);margin-top:2px;letter-spacing:1px}
+/* Goals */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:36px}
+.goal-ind{background:rgba(255,255,255,0.3);padding:16px 20px;border-left:4px solid rgba(42,40,38,0.15)}
+.goal-ind.warn{border-left-color:rgba(42,40,38,0.5)}
+.goal-ind.exceed{border-left-color:#2a2826;border-left-width:6px}
+.goal-header-ind{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.goal-name-ind{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;color:#2a2826;letter-spacing:2px;text-transform:uppercase}
+.goal-stats-ind{font-family:'JetBrains Mono',monospace;font-size:13px;color:rgba(42,40,38,0.15)}
+.goal-stats-ind .ni{color:#2a2826;font-weight:700}
+.goal-bar-ind{height:4px;background:rgba(42,40,38,0.06);margin-bottom:6px}
+.goal-bar-fill-ind{height:100%;background:#2a2826}
+.goal-footnote-ind{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:rgba(42,40,38,0.1);letter-spacing:1px;text-transform:uppercase}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:36px}
+.chart-ind{background:rgba(255,255,255,0.2);padding:20px;border-top:3px solid #2a2826}
+.chart-ind .ci-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;color:rgba(42,40,38,0.2);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px}
+.pie-wrap-ind{display:flex;align-items:center;gap:24px}
+.pie-legend-ind{display:flex;flex-direction:column;gap:4px}
+.pie-legend-ind .item{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(42,40,38,0.15);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.pie-legend-ind .val-i{color:#2a2826;font-weight:600}
+.pie-legend-ind .dot{width:6px;height:6px;flex-shrink:0}
+/* Bars */
+.bar-wrap-i{display:flex;gap:8px}
+.bar-y-i{display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:7px;color:rgba(42,40,38,0.06);text-align:right;min-width:18px;padding-bottom:18px}
+.bars-i{display:flex;align-items:flex-end;justify-content:space-between;flex:1;height:140px}
+.bar-col-i{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-i{width:100%;max-width:28px;background:#2a2826;min-height:2px;opacity:0.9}
+.bar-label-i{font-family:'Barlow Condensed',sans-serif;font-size:10px;color:rgba(42,40,38,0.08);letter-spacing:2px;text-transform:uppercase}
+/* Ranking */
+.ranking-ind{background:rgba(255,255,255,0.2);padding:8px 20px;margin-bottom:32px;border-top:3px solid #2a2826}
+.ranking-row-ind{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(42,40,38,0.04)}
+.ranking-row-ind:last-child{border-bottom:none}
+.r-num-indi{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:rgba(42,40,38,0.06);width:24px;text-align:center;letter-spacing:0}
+.r-dot-indi{width:6px;height:6px;flex-shrink:0;opacity:0.3}
+.r-app-indi{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:500;color:#2a2826;letter-spacing:1px;text-transform:uppercase}
+.r-cat-indi{font-size:8px;color:rgba(42,40,38,0.06);width:32px;text-transform:uppercase;letter-spacing:1px}
+.r-dur-indi{font-family:'JetBrains Mono',monospace;font-size:13px;color:#2a2826;width:60px;text-align:right}
+.r-pct-indi{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(42,40,38,0.06);width:28px;text-align:right}
+/* Bottom nav */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(212,208,200,0.95);border-top:2px solid rgba(42,40,38,0.1);z-index:100;padding:4px 0;padding-bottom:calc(4px + env(safe-area-inset-bottom,0))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.b-nav-ind{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:rgba(42,40,38,0.08);cursor:pointer;padding:4px 16px;letter-spacing:4px;text-transform:uppercase;font-weight:400}
+.b-nav-ind.active{color:#2a2826;font-weight:700}
+@media(max-width:1023px){.sidebar{display:none}.main-content{margin-left:0}.bottom-nav{display:block}.dashboard{padding:28px 20px 80px}}
+@media(max-width:639px){.goals-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.hero-inner-ind{flex-direction:column;align-items:flex-start;gap:8px}.hero-number-ind{font-size:44px}.pie-wrap-ind{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-ind">TW</div><div class="logo-ind-sub">时间去哪了</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item-ind active">概览</div>
+      <div class="nav-item-ind">记录</div>
+      <div class="nav-item-ind">日历</div>
+      <div class="nav-item-ind">目标</div>
+      <div class="nav-item-ind">专注</div>
+      <div class="nav-item-ind">报告</div>
+    </nav>
+    <div class="sidebar-footer">让每一秒都有价值</div>
+  </aside>
+  <div class="main-content">
+    <header class="header"><span class="header-title-ind">DASHBOARD</span><div class="timer-ind"><span class="dot"></span><span class="time-ind">02:34:15</span></div></header>
+    <div class="dashboard">
+      <section class="hero">
+        <div class="hero-inner-ind">
+          <div><div class="hero-main-ind"><span class="hero-number-ind">6h 23m</span><span class="hero-unit-ind">383 min</span></div></div>
+          <div class="hero-meta-ind"><div class="hero-apps-ind">8 APPS</div><div class="hero-comp-ind">−6.6% vs yesterday</div></div>
+        </div>
+      </section>
+      <section>
+        <h2 class="section-title-ind">目标进度</h2>
+        <div class="goals-grid">
+          <div class="goal-ind warn"><div class="goal-header-ind"><span class="goal-name-ind">微信</span><span class="goal-stats-ind"><span class="ni">48</span> / 60</span></div><div class="goal-bar-ind"><div class="goal-bar-fill-ind" style="width:80%"></div></div><div class="goal-footnote-ind">剩余 12 MIN</div></div>
+          <div class="goal-ind exceed"><div class="goal-header-ind"><span class="goal-name-ind">抖音</span><span class="goal-stats-ind"><span class="ni">52</span> / 45</span></div><div class="goal-bar-ind"><div class="goal-bar-fill-ind" style="width:100%"></div></div><div class="goal-footnote-ind" style="color:rgba(42,40,38,0.15)">超出 7 MIN</div></div>
+          <div class="goal-ind"><div class="goal-header-ind"><span class="goal-name-ind">效率类</span><span class="goal-stats-ind"><span class="ni">85</span> / 120</span></div><div class="goal-bar-ind"><div class="goal-bar-fill-ind" style="width:71%"></div></div><div class="goal-footnote-ind">剩余 35 MIN</div></div>
+          <div class="goal-ind"><div class="goal-header-ind"><span class="goal-name-ind">学习类</span><span class="goal-stats-ind"><span class="ni">32</span> / 90</span></div><div class="goal-bar-ind"><div class="goal-bar-fill-ind" style="width:36%"></div></div><div class="goal-footnote-ind">剩余 58 MIN</div></div>
+        </div>
+      </section>
+      <section><div class="charts-grid">
+        <div class="chart-ind"><div class="ci-title">DISTRIBUTION</div>
+          <div class="pie-wrap-ind">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="53" fill="none" stroke="#2a2826" stroke-width="12" stroke-dasharray="116.5 216.5" stroke-dashoffset="0" transform="rotate(-90 70 70)" opacity="0.8"/>
+              <circle cx="70" cy="70" r="53" fill="none" stroke="#6a6760" stroke-width="12" stroke-dasharray="60.0 216.5" stroke-dashoffset="-116.5" transform="rotate(-90 70 70)" opacity="0.6"/>
+              <circle cx="70" cy="70" r="53" fill="none" stroke="#9a9790" stroke-width="12" stroke-dasharray="50.0 216.5" stroke-dashoffset="-176.5" transform="rotate(-90 70 70)" opacity="0.5"/>
+              <circle cx="70" cy="70" r="53" fill="none" stroke="#b8b4ac" stroke-width="12" stroke-dasharray="40.0 216.5" stroke-dashoffset="-226.5" transform="rotate(-90 70 70)" opacity="0.4"/>
+              <circle cx="70" cy="70" r="53" fill="none" stroke="#d4d0c8" stroke-width="12" stroke-dasharray="56.3 216.5" stroke-dashoffset="-266.5" transform="rotate(-90 70 70)" opacity="0.3"/>
+              <circle cx="70" cy="70" r="33" fill="#e8e6e1"/>
+              <text x="70" y="74" text-anchor="middle" fill="#2a2826" font-size="12" font-weight="700" font-family="Barlow Condensed" letter-spacing="1">6h 23m</text>
+            </svg>
+            <div class="pie-legend-ind">
+              <div class="item"><span class="dot" style="background:#2a2826"></span><span class="val-i">微信</span> 28%</div>
+              <div class="item"><span class="dot" style="background:#6a6760"></span><span class="val-i">Chrome</span> 18%</div>
+              <div class="item"><span class="dot" style="background:#9a9790"></span><span class="val-i">抖音</span> 15%</div>
+              <div class="item"><span class="dot" style="background:#b8b4ac"></span><span class="val-i">VS CODE</span> 12%</div>
+              <div class="item"><span class="dot" style="background:#d4d0c8"></span><span class="val-i">其他</span> 27%</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-ind"><div class="ci-title">7-DAY TREND</div>
+          <div class="bar-wrap-i">
+            <div class="bar-y-i"><span>420</span><span>210</span><span>0</span></div>
+            <div style="flex:1"><div class="bars-i">
+              <div class="bar-col-i"><div class="bar-i" style="height:75px"></div><span class="bar-label-i">MON</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:95px"></div><span class="bar-label-i">TUE</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:88px"></div><span class="bar-label-i">WED</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:84px"></div><span class="bar-label-i">THU</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:117px"></div><span class="bar-label-i">FRI</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:140px"></div><span class="bar-label-i">SAT</span></div>
+              <div class="bar-col-i"><div class="bar-i" style="height:108px"></div><span class="bar-label-i">SUN</span></div>
+            </div></div>
+          </div>
+        </div>
+      </div></section>
+      <section>
+        <h2 class="section-title-ind">LEADERBOARD</h2>
+        <div class="ranking-ind">
+          <div class="ranking-row-ind"><span class="r-num-indi">01</span><span class="r-dot-indi" style="background:#2a2826"></span><span class="r-app-indi">微信</span><span class="r-cat-indi">社交</span><span class="r-dur-indi">107</span><span class="r-pct-indi">28%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">02</span><span class="r-dot-indi" style="background:#6a6760"></span><span class="r-app-indi">Chrome</span><span class="r-cat-indi">效率</span><span class="r-dur-indi">69</span><span class="r-pct-indi">18%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">03</span><span class="r-dot-indi" style="background:#9a9790"></span><span class="r-app-indi">抖音</span><span class="r-cat-indi">娱乐</span><span class="r-dur-indi">57</span><span class="r-pct-indi">15%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">04</span><span class="r-dot-indi" style="background:#b8b4ac"></span><span class="r-app-indi">VS Code</span><span class="r-cat-indi">效率</span><span class="r-dur-indi">46</span><span class="r-pct-indi">12%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">05</span><span class="r-dot-indi" style="background:#8a8780"></span><span class="r-app-indi">Bilibili</span><span class="r-cat-indi">娱乐</span><span class="r-dur-indi">38</span><span class="r-pct-indi">10%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">06</span><span class="r-dot-indi" style="background:#a09c94"></span><span class="r-app-indi">网易云音乐</span><span class="r-cat-indi">音乐</span><span class="r-dur-indi">27</span><span class="r-pct-indi">7%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">07</span><span class="r-dot-indi" style="background:#b0aca4"></span><span class="r-app-indi">淘宝</span><span class="r-cat-indi">购物</span><span class="r-dur-indi">23</span><span class="r-pct-indi">6%</span></div>
+          <div class="ranking-row-ind"><span class="r-num-indi">08</span><span class="r-dot-indi" style="background:#c0bcb4"></span><span class="r-app-indi">知乎</span><span class="r-cat-indi">新闻</span><span class="r-dur-indi">16</span><span class="r-pct-indi">4%</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <nav class="bottom-nav"><div class="bottom-nav-items">
+    <div class="b-nav-ind active">概览</div>
+    <div class="b-nav-ind">记录</div>
+    <div class="b-nav-ind">日历</div>
+    <div class="b-nav-ind">目标</div>
+    <div class="b-nav-ind">专注</div>
+  </div></nav>
+</div>
+</body>
+</html>

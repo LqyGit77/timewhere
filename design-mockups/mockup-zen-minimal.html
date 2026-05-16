@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeWhere - Zen Minimal</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f5f5f0;color:#2d2d2a;font-family:'Noto Sans SC',sans-serif;min-height:100vh;line-height:1.8}
+.app-container{display:flex;min-height:100vh}
+.serif{font-family:'Noto Serif SC',Georgia,serif}
+.sans{font-family:'Noto Sans SC',sans-serif}
+/* Sidebar */
+.sidebar{width:200px;background:#f5f5f0;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;border-right:1px solid rgba(0,0,0,0.04)}
+.sidebar-logo{padding:40px 28px 32px}
+.logo-zen{font-family:'Noto Serif SC',serif;font-size:18px;font-weight:300;color:#2d2d2a;letter-spacing:6px}
+.logo-zen-sub{font-size:10px;color:rgba(138,138,128,0.5);letter-spacing:3px;margin-top:6px}
+.sidebar-nav{padding:8px 16px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13px;font-weight:400;color:#8a8a80;cursor:pointer;transition:color 0.2s;letter-spacing:1px}
+.nav-item:hover{color:#2d2d2a}
+.nav-item.active{color:#2d2d2a}
+.nav-item .dot-indicator{width:4px;height:4px;background:transparent;flex-shrink:0;border-radius:50%}
+.nav-item.active .dot-indicator{background:#c23b22}
+.sidebar-footer{padding:24px 28px;border-top:1px solid rgba(0,0,0,0.04);font-size:10px;color:rgba(138,138,128,0.4);letter-spacing:2px}
+/* Main */
+.main-content{flex:1;margin-left:200px;display:flex;flex-direction:column}
+/* Header */
+.header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(0,0,0,0.04)}
+.header-title{font-family:'Noto Serif SC',serif;font-size:16px;font-weight:300;color:#2d2d2a;letter-spacing:4px}
+.timer-zen{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(138,138,128,0.6);letter-spacing:1px}
+.timer-zen .dot{width:4px;height:4px;border-radius:50%;background:#c23b22;opacity:0.7}
+/* Content */
+.dashboard{max-width:720px;margin:0 auto;padding:48px 40px 80px;width:100%}
+.section-divider{border:none;border-top:1px solid rgba(0,0,0,0.04);margin:40px 0}
+.section-title-zen{font-family:'Noto Serif SC',serif;font-size:11px;font-weight:400;color:#8a8a80;letter-spacing:4px;margin-bottom:24px;display:flex;align-items:center;gap:8px}
+.section-title-zen::after{content:'';display:inline-block;width:4px;height:4px;background:#c23b22;border-radius:50%}
+/* Hero */
+.hero{padding:24px 0 16px}
+.hero-main{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.hero-number{font-family:'Noto Serif SC',serif;font-size:48px;font-weight:300;color:#2d2d2a;line-height:1.2;letter-spacing:2px}
+.hero-unit{font-size:14px;color:#8a8a80;font-weight:400}
+.hero-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:#8a8a80;font-family:'Noto Serif SC',serif;letter-spacing:0.5px}
+.hero-meta .accent{color:#c23b22}
+/* Goals */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:8px}
+.goal-zen{background:#fff;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.goal-name-zen{font-family:'Noto Serif SC',serif;font-size:13px;font-weight:400;color:#2d2d2a;letter-spacing:2px}
+.goal-stats-zen{font-size:12px;color:#8a8a80;font-weight:400}
+.goal-stats-zen .num{color:#2d2d2a}
+.goal-bar-bg{height:2px;background:rgba(0,0,0,0.06);margin-bottom:12px;overflow:hidden}
+.goal-bar-fill{height:100%;background:#7a9e7e;transition:width 0.3s}
+.goal-bar-fill.exceeded{background:#c23b22}
+.goal-footnote{font-size:10px;color:#8a8a80;letter-spacing:0.5px}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:8px}
+.chart-zen{background:#fff;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.chart-title-zen{font-size:10px;font-weight:400;color:#8a8a80;letter-spacing:3px;margin-bottom:20px;font-family:'Noto Serif SC',serif}
+.pie-wrap{display:flex;align-items:center;gap:28px}
+.pie-legend{display:flex;flex-direction:column;gap:8px}
+.pie-legend .item{display:flex;align-items:center;gap:8px;font-size:11px;color:#8a8a80;letter-spacing:0.3px}
+.pie-legend .item .val{color:#2d2d2a}
+.pie-legend .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+/* Bar */
+.bar-wrap{display:flex;gap:8px;padding-top:4px}
+.bar-y-zen{display:flex;flex-direction:column;justify-content:space-between;font-size:8px;color:rgba(138,138,128,0.3);text-align:right;min-width:16px;padding-bottom:20px}
+.bars-zen{display:flex;align-items:flex-end;justify-content:space-between;flex:1;height:140px}
+.bar-col-zen{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.bar-zen{width:12px;background:#7a9e7e;min-height:2px}
+.bar-label-zen{font-size:8px;color:rgba(138,138,128,0.4);font-family:'Noto Serif SC',serif;letter-spacing:1px}
+/* Ranking */
+.ranking-zen{background:#fff;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:32px}
+.ranking-row-zen{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.04)}
+.ranking-row-zen:last-child{border-bottom:none}
+.r-num-zen{font-size:11px;color:#8a8a80;width:20px;text-align:center;font-weight:300}
+.r-dot-zen{width:5px;height:5px;border-radius:50%;flex-shrink:0;opacity:0.7}
+.r-app-zen{flex:1;font-size:12px;color:#2d2d2a;letter-spacing:0.5px}
+.r-cat-zen{font-size:9px;color:rgba(138,138,128,0.4);width:36px}
+.r-dur-zen{font-size:12px;color:#2d2d2a;width:60px;text-align:right}
+.r-pct-zen{font-size:9px;color:rgba(138,138,128,0.4);width:32px;text-align:right}
+/* Bottom nav */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#f5f5f0;border-top:1px solid rgba(0,0,0,0.06);z-index:100;padding:6px 0;padding-bottom:calc(6px + env(safe-area-inset-bottom,0))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.bottom-nav-item-zen{font-family:'Noto Sans SC',sans-serif;font-size:10px;color:#8a8a80;cursor:pointer;padding:4px 12px;letter-spacing:2px;border-bottom:1.5px solid transparent}
+.bottom-nav-item-zen.active{color:#2d2d2a;border-bottom-color:#c23b22}
+.bottom-nav-item-zen:not(.active){border-bottom-color:transparent}
+/* Responsive */
+@media(max-width:1023px){.sidebar{display:none}.main-content{margin-left:0}.dashboard{padding:32px 24px 80px}.header{padding:0 24px}}
+@media(max-width:639px){.goals-grid{grid-template-columns:1fr;gap:20px}.charts-grid{grid-template-columns:1fr;gap:20px}.dashboard{padding:24px 16px 80px}.hero-number{font-size:36px}.header-title{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-zen">时间去哪了</div>
+      <div class="logo-zen-sub">TimeWhere</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active"><span class="dot-indicator"></span>概览</div>
+      <div class="nav-item"><span class="dot-indicator"></span>记录</div>
+      <div class="nav-item"><span class="dot-indicator"></span>日历</div>
+      <div class="nav-item"><span class="dot-indicator"></span>目标</div>
+      <div class="nav-item"><span class="dot-indicator"></span>专注</div>
+      <div class="nav-item"><span class="dot-indicator"></span>报告</div>
+    </nav>
+    <div class="sidebar-footer">让每一秒都有价值</div>
+  </aside>
+
+  <div class="main-content">
+    <header class="header">
+      <span class="header-title">时间去哪了</span>
+      <div class="timer-zen">
+        <span class="dot"></span>
+        正在计时 02:34
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-main">
+          <span class="hero-number">6h 23m</span>
+          <span class="hero-unit">383 分钟</span>
+        </div>
+        <div class="hero-meta">
+          <span>共 8 个应用</span>
+          <span>·</span>
+          <span>较昨日 <span class="accent">减少 6.6%</span></span>
+        </div>
+      </section>
+
+      <hr class="section-divider">
+
+      <!-- Goals -->
+      <section>
+        <h2 class="section-title-zen">目标进度</h2>
+        <div class="goals-grid">
+          <div class="goal-zen">
+            <div class="goal-header">
+              <span class="goal-name-zen">微信</span>
+              <span class="goal-stats-zen"><span class="num">48</span> / 60 min</span>
+            </div>
+            <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:80%"></div></div>
+            <div class="goal-footnote">剩余 12 min</div>
+          </div>
+          <div class="goal-zen">
+            <div class="goal-header">
+              <span class="goal-name-zen">抖音</span>
+              <span class="goal-stats-zen"><span class="num">52</span> / 45 min</span>
+            </div>
+            <div class="goal-bar-bg"><div class="goal-bar-fill exceeded" style="width:100%"></div></div>
+            <div class="goal-footnote" style="color:#c23b22">超出 7 min</div>
+          </div>
+          <div class="goal-zen">
+            <div class="goal-header">
+              <span class="goal-name-zen">效率类</span>
+              <span class="goal-stats-zen"><span class="num">85</span> / 120 min</span>
+            </div>
+            <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:71%"></div></div>
+            <div class="goal-footnote">剩余 35 min</div>
+          </div>
+          <div class="goal-zen">
+            <div class="goal-header">
+              <span class="goal-name-zen">学习类</span>
+              <span class="goal-stats-zen"><span class="num">32</span> / 90 min</span>
+            </div>
+            <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:36%"></div></div>
+            <div class="goal-footnote">剩余 58 min</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider">
+
+      <!-- Charts -->
+      <section>
+        <div class="charts-grid">
+          <div class="chart-zen">
+            <div class="chart-title-zen">使用分布</div>
+            <div class="pie-wrap">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#7a9e7e" stroke-width="2" stroke-dasharray="120.6 225.0" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#c3a87a" stroke-width="2" stroke-dasharray="62.2 225.0" stroke-dashoffset="-120.6" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#9a9a90" stroke-width="2" stroke-dasharray="51.8 225.0" stroke-dashoffset="-182.8" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#4a4a46" stroke-width="2" stroke-dasharray="41.4 225.0" stroke-dashoffset="-234.6" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#c23b22" stroke-width="2" stroke-dasharray="58.4 225.0" stroke-dashoffset="-276.0" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="30" fill="#f5f5f0"/>
+              </svg>
+              <div class="pie-legend">
+                <div class="item"><span class="dot" style="background:#7a9e7e"></span><span class="val">微信</span> 28%</div>
+                <div class="item"><span class="dot" style="background:#c3a87a"></span><span class="val">Chrome</span> 18%</div>
+                <div class="item"><span class="dot" style="background:#9a9a90"></span><span class="val">抖音</span> 15%</div>
+                <div class="item"><span class="dot" style="background:#4a4a46"></span><span class="val">VS Code</span> 12%</div>
+                <div class="item"><span class="dot" style="background:#c23b22"></span><span class="val">其他</span> 27%</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-zen">
+            <div class="chart-title-zen">近 7 天趋势</div>
+            <div class="bar-wrap">
+              <div class="bar-y-zen"><span>420</span><span>210</span><span>0</span></div>
+              <div style="flex:1">
+                <div class="bars-zen">
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:82px"></div><span class="bar-label-zen">周一</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:103px"></div><span class="bar-label-zen">周二</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:97px"></div><span class="bar-label-zen">周三</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:92px"></div><span class="bar-label-zen">周四</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:128px"></div><span class="bar-label-zen">周五</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:140px"></div><span class="bar-label-zen">周六</span></div>
+                  <div class="bar-col-zen"><div class="bar-zen" style="height:118px"></div><span class="bar-label-zen">周日</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider">
+
+      <!-- Ranking -->
+      <section>
+        <h2 class="section-title-zen">使用排行榜</h2>
+        <div class="ranking-zen">
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">1</span>
+            <span class="r-dot-zen" style="background:#7a9e7e"></span>
+            <span class="r-app-zen">微信</span>
+            <span class="r-cat-zen">社交</span>
+            <span class="r-dur-zen">107</span>
+            <span class="r-pct-zen">28%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">2</span>
+            <span class="r-dot-zen" style="background:#c3a87a"></span>
+            <span class="r-app-zen">Chrome</span>
+            <span class="r-cat-zen">效率</span>
+            <span class="r-dur-zen">69</span>
+            <span class="r-pct-zen">18%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">3</span>
+            <span class="r-dot-zen" style="background:#9a9a90"></span>
+            <span class="r-app-zen">抖音</span>
+            <span class="r-cat-zen">娱乐</span>
+            <span class="r-dur-zen">57</span>
+            <span class="r-pct-zen">15%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">4</span>
+            <span class="r-dot-zen" style="background:#4a4a46"></span>
+            <span class="r-app-zen">VS Code</span>
+            <span class="r-cat-zen">效率</span>
+            <span class="r-dur-zen">46</span>
+            <span class="r-pct-zen">12%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">5</span>
+            <span class="r-dot-zen" style="background:#c23b22"></span>
+            <span class="r-app-zen">Bilibili</span>
+            <span class="r-cat-zen">娱乐</span>
+            <span class="r-dur-zen">38</span>
+            <span class="r-pct-zen">10%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">6</span>
+            <span class="r-dot-zen" style="background:#8a8a80"></span>
+            <span class="r-app-zen">网易云音乐</span>
+            <span class="r-cat-zen">音乐</span>
+            <span class="r-dur-zen">27</span>
+            <span class="r-pct-zen">7%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">7</span>
+            <span class="r-dot-zen" style="background:#8a8a80"></span>
+            <span class="r-app-zen">淘宝</span>
+            <span class="r-cat-zen">购物</span>
+            <span class="r-dur-zen">23</span>
+            <span class="r-pct-zen">6%</span>
+          </div>
+          <div class="ranking-row-zen">
+            <span class="r-num-zen">8</span>
+            <span class="r-dot-zen" style="background:#8a8a80"></span>
+            <span class="r-app-zen">知乎</span>
+            <span class="r-cat-zen">新闻</span>
+            <span class="r-dur-zen">16</span>
+            <span class="r-pct-zen">4%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-items">
+      <span class="bottom-nav-item-zen active">概览</span>
+      <span class="bottom-nav-item-zen">记录</span>
+      <span class="bottom-nav-item-zen">日历</span>
+      <span class="bottom-nav-item-zen">目标</span>
+      <span class="bottom-nav-item-zen">专注</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

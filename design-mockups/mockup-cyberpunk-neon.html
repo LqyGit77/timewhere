@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeWhere - Cyberpunk Neon</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#e0e0ff;font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:
+  linear-gradient(rgba(0,240,255,0.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,240,255,0.04) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0}
+.app-container{display:flex;min-height:100vh;position:relative;z-index:1}
+/* Scanline overlay */
+.app-container::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:9999}
+/* Sidebar */
+.sidebar{width:240px;background:rgba(10,10,26,0.95);border-right:1px solid rgba(0,240,255,0.1);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50}
+.sidebar-logo{padding:32px 24px 24px;border-bottom:1px solid rgba(0,240,255,0.1);position:relative}
+.sidebar-logo .glitch{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;color:#00f0ff;letter-spacing:4px;text-shadow:0 0 10px rgba(0,240,255,0.5),-2px 0 rgba(255,0,170,0.3),2px 0 rgba(0,240,255,0.3)}
+.sidebar-logo .sub{font-size:10px;color:rgba(0,240,255,0.3);letter-spacing:6px;text-transform:uppercase;margin-top:4px}
+.sidebar-nav{padding:20px 12px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:14px;font-weight:600;color:rgba(224,224,255,0.4);cursor:pointer;border-left:2px solid transparent;transition:all 0.15s;text-transform:uppercase;letter-spacing:2px;margin-bottom:2px}
+.nav-item:hover{color:#e0e0ff;background:rgba(0,240,255,0.03)}
+.nav-item.active{color:#00f0ff;border-left-color:#00f0ff;background:linear-gradient(90deg,rgba(0,240,255,0.06),transparent);text-shadow:0 0 10px rgba(0,240,255,0.3)}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center;filter:drop-shadow(0 0 4px currentColor)}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(0,240,255,0.08);font-size:9px;color:rgba(224,224,255,0.15);letter-spacing:3px;text-transform:uppercase}
+/* Main */
+.main-content{flex:1;margin-left:240px;display:flex;flex-direction:column}
+/* Header */
+.header{height:64px;background:rgba(10,10,26,0.8);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,240,255,0.08);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:40}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-dot{width:6px;height:6px;background:#00f0ff;box-shadow:0 0 8px #00f0ff;animation:pulse-fast 1s infinite}
+@keyframes pulse-fast{0%,100%{opacity:1}50%{opacity:0.3}}
+.header-title{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:400;color:rgba(0,240,255,0.4);letter-spacing:6px;text-transform:uppercase}
+.timer-neon{display:flex;align-items:center;gap:10px;padding:7px 18px;border:1px solid rgba(0,240,255,0.2);background:rgba(0,240,255,0.03);font-size:13px;font-weight:600;color:#00f0ff;font-family:'JetBrains Mono',monospace;text-shadow:0 0 6px rgba(0,240,255,0.3)}
+.timer-neon .dot{width:6px;height:6px;background:#ff00aa;box-shadow:0 0 8px #ff00aa;animation:pulse-fast 0.8s infinite}
+/* Dashboard */
+.dashboard{padding:28px;max-width:1100px;margin:0 auto;width:100%}
+.section-title-neon{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:400;color:rgba(0,240,255,0.5);letter-spacing:6px;text-transform:uppercase;margin-bottom:20px;padding-bottom:8px;border-bottom:1px solid rgba(0,240,255,0.06);display:flex;align-items:center;gap:10px}
+.section-title-neon::after{content:'//';color:#ff00aa;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0}
+/* Hero */
+.hero{background:linear-gradient(135deg,rgba(0,240,255,0.04),rgba(255,0,170,0.04));border:1px solid rgba(0,240,255,0.1);padding:36px 32px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(0,240,255,0.06),transparent);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-80px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,0,170,0.04),transparent);pointer-events:none}
+.hero-main{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;position:relative;z-index:1}
+.hero-number{font-family:'Orbitron',sans-serif;font-size:54px;font-weight:900;color:#00f0ff;line-height:1;text-shadow:0 0 20px rgba(0,240,255,0.3),0 0 40px rgba(0,240,255,0.1);letter-spacing:-2px}
+.hero-unit{font-size:16px;font-weight:500;color:rgba(224,224,255,0.4);letter-spacing:2px;text-transform:uppercase}
+.hero-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:rgba(224,224,255,0.3);position:relative;z-index:1}
+.hero-badge-neon{display:inline-flex;align-items:center;gap:6px;padding:3px 14px;border:1px solid rgba(255,0,170,0.3);font-size:11px;font-weight:600;color:#ff00aa;text-shadow:0 0 6px rgba(255,0,170,0.3);letter-spacing:1px}
+/* Goals */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.goal-neon{background:rgba(10,10,26,0.6);border:1px solid rgba(0,240,255,0.08);padding:20px;position:relative;overflow:hidden}
+.goal-neon::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.goal-neon.ok::before{background:#00f0ff;box-shadow:0 0 8px rgba(0,240,255,0.3)}
+.goal-neon.warn::before{background:#ff00aa;box-shadow:0 0 8px rgba(255,0,170,0.3)}
+.goal-neon.exceed::before{background:#ff4400;box-shadow:0 0 8px rgba(255,68,0,0.3);width:3px}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.goal-name-neon{font-size:15px;font-weight:700;color:#e0e0ff;letter-spacing:1px;text-transform:uppercase}
+.goal-stats-neon{font-family:'JetBrains Mono',monospace;font-size:13px;color:rgba(224,224,255,0.5)}
+.goal-stats-neon .used{color:#00f0ff;text-shadow:0 0 6px rgba(0,240,255,0.2)}
+.goal-stats-neon .used.exceeded{color:#ff4400;text-shadow:0 0 6px rgba(255,68,0,0.2)}
+.progress-bg-neon{height:4px;background:rgba(0,240,255,0.06);margin-bottom:8px}
+.progress-fill-neon{height:100%;background:linear-gradient(90deg,#00f0ff,#00c8d4);transition:width 0.3s;box-shadow:0 0 8px rgba(0,240,255,0.2)}
+.progress-fill-neon.exceeded{background:linear-gradient(90deg,#ff4400,#ff6600);box-shadow:0 0 8px rgba(255,68,0,0.2)}
+.goal-hint{font-size:10px;color:rgba(224,224,255,0.25);letter-spacing:1px}
+.goal-hint .neon{color:rgba(0,240,255,0.5)}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.chart-neon{background:rgba(10,10,26,0.6);border:1px solid rgba(0,240,255,0.08);padding:24px}
+.chart-neon .c-title{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:400;color:rgba(0,240,255,0.4);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px}
+.pie-wrap{display:flex;align-items:center;gap:28px}
+.pie-legend{display:flex;flex-direction:column;gap:8px}
+.pie-legend .item{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:rgba(224,224,255,0.5);text-transform:uppercase;letter-spacing:1px}
+.pie-legend .item .val{color:#e0e0ff}
+.pie-legend .dot{width:8px;height:8px;flex-shrink:0;box-shadow:0 0 6px currentColor}
+/* Bars */
+.bar-wrap{display:flex;gap:10px}
+.bar-y-neon{display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(0,240,255,0.2);text-align:right;min-width:22px;padding-bottom:22px}
+.bars-neon{display:flex;align-items:flex-end;justify-content:space-between;flex:1;height:160px;background-image:linear-gradient(rgba(0,240,255,0.03) 1px,transparent 1px);background-size:100% 20%}
+.bar-col-neon{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-neon-bar{width:28px;background:linear-gradient(180deg,#00f0ff,#00808a);min-height:2px;box-shadow:0 0 6px rgba(0,240,255,0.15);position:relative}
+.bar-neon-bar::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:rgba(255,255,255,0.3)}
+.bar-label-neon{font-size:8px;color:rgba(224,224,255,0.2);font-family:'Orbitron',sans-serif;letter-spacing:1px}
+/* Ranking */
+.ranking-neon{background:rgba(10,10,26,0.6);border:1px solid rgba(0,240,255,0.08);padding:24px;margin-bottom:32px}
+.ranking-row-neon{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(0,240,255,0.04)}
+.ranking-row-neon:last-child{border-bottom:none}
+.rank-num-neon{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:rgba(0,240,255,0.2);width:28px;text-align:center}
+.rank-num-neon.top1{color:#00f0ff;text-shadow:0 0 8px rgba(0,240,255,0.3)}
+.rank-num-neon.top2{color:#00c8d4}
+.rank-num-neon.top3{color:#00909e}
+.rank-dot-neon{width:8px;height:8px;flex-shrink:0;box-shadow:0 0 6px currentColor}
+.rank-app-neon{flex:1;font-size:14px;font-weight:600;color:#e0e0ff;letter-spacing:0.5px}
+.rank-cat-neon{font-size:9px;color:rgba(224,224,255,0.2);text-transform:uppercase;letter-spacing:1px;width:44px}
+.rank-dur-neon{font-family:'JetBrains Mono',monospace;font-size:13px;color:#00f0ff;width:72px;text-align:right}
+.rank-pct-neon{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(224,224,255,0.2);width:36px;text-align:right}
+/* Bottom nav */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,26,0.95);backdrop-filter:blur(12px);border-top:1px solid rgba(0,240,255,0.1);z-index:100;padding:6px 0;padding-bottom:calc(6px + env(safe-area-inset-bottom,0))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.bottom-nav-item-neon{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:rgba(224,224,255,0.2);cursor:pointer;padding:6px 12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:'Rajdhani',sans-serif}
+.bottom-nav-item-neon.active{color:#00f0ff;text-shadow:0 0 8px rgba(0,240,255,0.3)}
+.bottom-nav-item-neon .icon{font-size:18px;opacity:0.4}
+.bottom-nav-item-neon.active .icon{opacity:1;filter:drop-shadow(0 0 4px #00f0ff)}
+.bottom-nav-item-neon .bar-active{width:16px;height:2px;background:transparent;margin-top:1px}
+.bottom-nav-item-neon.active .bar-active{background:#00f0ff;box-shadow:0 0 6px #00f0ff}
+/* Responsive */
+@media(max-width:1023px){.sidebar{display:none}.main-content{margin-left:0}.bottom-nav{display:block}.dashboard{padding:20px;padding-bottom:80px}}
+@media(max-width:639px){.goals-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.hero-number{font-size:36px}.pie-wrap{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="glitch">TIME WHERE</div>
+      <div class="sub">时间去哪了</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active"><span class="nav-icon">◆</span>概览</div>
+      <div class="nav-item"><span class="nav-icon">◇</span>记录</div>
+      <div class="nav-item"><span class="nav-icon">◇</span>日历</div>
+      <div class="nav-item"><span class="nav-icon">◇</span>目标</div>
+      <div class="nav-item"><span class="nav-icon">◇</span>专注</div>
+      <div class="nav-item"><span class="nav-icon">◇</span>报告</div>
+    </nav>
+    <div class="sidebar-footer">让每一秒都有价值</div>
+  </aside>
+
+  <div class="main-content">
+    <header class="header">
+      <div class="header-left">
+        <span class="header-dot"></span>
+        <span class="header-title">Dashboard</span>
+      </div>
+      <div class="timer-neon">
+        <span class="dot"></span>
+        02:34:15
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <section class="hero">
+        <div class="hero-main">
+          <span class="hero-number">6h 23m</span>
+          <span class="hero-unit">383 min</span>
+        </div>
+        <div class="hero-meta">
+          <span>8 apps tracked</span>
+          <span class="hero-badge-neon">▼ -6.6% vs yesterday</span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title-neon">Goal Tracking</h2>
+        <div class="goals-grid">
+          <div class="goal-neon warn">
+            <div class="goal-header"><span class="goal-name-neon">微信</span><span class="goal-stats-neon"><span class="used">48</span> / 60 min</span></div>
+            <div class="progress-bg-neon"><div class="progress-fill-neon" style="width:80%"></div></div>
+            <div class="goal-hint"><span class="neon">12 min</span> remaining</div>
+          </div>
+          <div class="goal-neon exceed">
+            <div class="goal-header"><span class="goal-name-neon">抖音</span><span class="goal-stats-neon"><span class="used exceeded">52</span> / 45 min</span></div>
+            <div class="progress-bg-neon"><div class="progress-fill-neon exceeded" style="width:100%"></div></div>
+            <div class="goal-hint" style="color:rgba(255,68,0,0.4)">7 min over limit</div>
+          </div>
+          <div class="goal-neon ok">
+            <div class="goal-header"><span class="goal-name-neon">效率类</span><span class="goal-stats-neon"><span class="used">85</span> / 120 min</span></div>
+            <div class="progress-bg-neon"><div class="progress-fill-neon" style="width:71%"></div></div>
+            <div class="goal-hint"><span class="neon">35 min</span> remaining</div>
+          </div>
+          <div class="goal-neon ok">
+            <div class="goal-header"><span class="goal-name-neon">学习类</span><span class="goal-stats-neon"><span class="used">32</span> / 90 min</span></div>
+            <div class="progress-bg-neon"><div class="progress-fill-neon" style="width:36%"></div></div>
+            <div class="goal-hint"><span class="neon">58 min</span> remaining</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="charts-grid">
+          <div class="chart-neon">
+            <div class="c-title">Distribution</div>
+            <div class="pie-wrap">
+              <svg width="170" height="170" viewBox="0 0 170 170">
+                <circle cx="85" cy="85" r="68" fill="none" stroke="#00f0ff" stroke-width="18" stroke-dasharray="149.2 284.0" stroke-dashoffset="0" transform="rotate(-90 85 85)" opacity="0.8"/>
+                <circle cx="85" cy="85" r="68" fill="none" stroke="#ff00aa" stroke-width="18" stroke-dasharray="76.7 284.0" stroke-dashoffset="-149.2" transform="rotate(-90 85 85)" opacity="0.8"/>
+                <circle cx="85" cy="85" r="68" fill="none" stroke="#00ff88" stroke-width="18" stroke-dasharray="63.9 284.0" stroke-dashoffset="-225.9" transform="rotate(-90 85 85)" opacity="0.8"/>
+                <circle cx="85" cy="85" r="68" fill="none" stroke="#ffaa00" stroke-width="18" stroke-dasharray="51.1 284.0" stroke-dashoffset="-289.8" transform="rotate(-90 85 85)" opacity="0.8"/>
+                <circle cx="85" cy="85" r="68" fill="none" stroke="#8860ff" stroke-width="18" stroke-dasharray="72.0 284.0" stroke-dashoffset="-340.9" transform="rotate(-90 85 85)" opacity="0.8"/>
+                <circle cx="85" cy="85" r="42" fill="#0a0a1a" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+                <text x="85" y="82" text-anchor="middle" fill="#00f0ff" font-size="13" font-weight="700" font-family="Orbitron">6h 23m</text>
+                <text x="85" y="100" text-anchor="middle" fill="rgba(0,240,255,0.3)" font-size="8" font-family="Rajdhani" letter-spacing="2">TOTAL</text>
+              </svg>
+              <div class="pie-legend">
+                <div class="item"><span class="dot" style="color:#00f0ff;background:#00f0ff"></span><span class="val">微信</span> 28%</div>
+                <div class="item"><span class="dot" style="color:#ff00aa;background:#ff00aa"></span><span class="val">Chrome</span> 18%</div>
+                <div class="item"><span class="dot" style="color:#00ff88;background:#00ff88"></span><span class="val">抖音</span> 15%</div>
+                <div class="item"><span class="dot" style="color:#ffaa00;background:#ffaa00"></span><span class="val">VS Code</span> 12%</div>
+                <div class="item"><span class="dot" style="color:#8860ff;background:#8860ff"></span><span class="val">其他</span> 27%</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-neon">
+            <div class="c-title">7-Day Trend</div>
+            <div class="bar-wrap">
+              <div class="bar-y-neon"><span>420</span><span>210</span><span>0</span></div>
+              <div style="flex:1">
+                <div class="bars-neon">
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:93px"></div><span class="bar-label-neon">MON</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:118px"></div><span class="bar-label-neon">TUE</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:110px"></div><span class="bar-label-neon">WED</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:105px"></div><span class="bar-label-neon">THU</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:146px"></div><span class="bar-label-neon">FRI</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:160px"></div><span class="bar-label-neon">SAT</span></div>
+                  <div class="bar-col-neon"><div class="bar-neon-bar" style="height:135px"></div><span class="bar-label-neon">SUN</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title-neon">Leaderboard</h2>
+        <div class="ranking-neon">
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon top1">01</span>
+            <span class="rank-dot-neon" style="color:#00f0ff;background:#00f0ff"></span>
+            <span class="rank-app-neon">微信</span>
+            <span class="rank-cat-neon">社交</span>
+            <span class="rank-dur-neon">107 min</span>
+            <span class="rank-pct-neon">28%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon top2">02</span>
+            <span class="rank-dot-neon" style="color:#ff00aa;background:#ff00aa"></span>
+            <span class="rank-app-neon">Chrome</span>
+            <span class="rank-cat-neon">效率</span>
+            <span class="rank-dur-neon">69 min</span>
+            <span class="rank-pct-neon">18%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon top3">03</span>
+            <span class="rank-dot-neon" style="color:#00ff88;background:#00ff88"></span>
+            <span class="rank-app-neon">抖音</span>
+            <span class="rank-cat-neon">娱乐</span>
+            <span class="rank-dur-neon">57 min</span>
+            <span class="rank-pct-neon">15%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon">04</span>
+            <span class="rank-dot-neon" style="color:#ffaa00;background:#ffaa00"></span>
+            <span class="rank-app-neon">VS Code</span>
+            <span class="rank-cat-neon">效率</span>
+            <span class="rank-dur-neon">46 min</span>
+            <span class="rank-pct-neon">12%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon">05</span>
+            <span class="rank-dot-neon" style="color:#8860ff;background:#8860ff"></span>
+            <span class="rank-app-neon">Bilibili</span>
+            <span class="rank-cat-neon">娱乐</span>
+            <span class="rank-dur-neon">38 min</span>
+            <span class="rank-pct-neon">10%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon">06</span>
+            <span class="rank-dot-neon" style="color:#ff4488;background:#ff4488"></span>
+            <span class="rank-app-neon">网易云音乐</span>
+            <span class="rank-cat-neon">音乐</span>
+            <span class="rank-dur-neon">27 min</span>
+            <span class="rank-pct-neon">7%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon">07</span>
+            <span class="rank-dot-neon" style="color:#44ccff;background:#44ccff"></span>
+            <span class="rank-app-neon">淘宝</span>
+            <span class="rank-cat-neon">购物</span>
+            <span class="rank-dur-neon">23 min</span>
+            <span class="rank-pct-neon">6%</span>
+          </div>
+          <div class="ranking-row-neon">
+            <span class="rank-num-neon">08</span>
+            <span class="rank-dot-neon" style="color:#aa88ff;background:#aa88ff"></span>
+            <span class="rank-app-neon">知乎</span>
+            <span class="rank-cat-neon">新闻</span>
+            <span class="rank-dur-neon">16 min</span>
+            <span class="rank-pct-neon">4%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-items">
+      <div class="bottom-nav-item-neon active"><span class="icon">◈</span>概览<span class="bar-active"></span></div>
+      <div class="bottom-nav-item-neon"><span class="icon">◇</span>记录<span class="bar-active"></span></div>
+      <div class="bottom-nav-item-neon"><span class="icon">◇</span>日历<span class="bar-active"></span></div>
+      <div class="bottom-nav-item-neon"><span class="icon">◇</span>目标<span class="bar-active"></span></div>
+      <div class="bottom-nav-item-neon"><span class="icon">◇</span>专注<span class="bar-active"></span></div>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --color-warm-50: #fefcf5;
+  --color-warm-100: #fdf8ed;
+  --color-warm-200: #f8edd0;
+  --color-warm-300: #f0dba8;
+  --color-warm-400: #e4c078;
+  --color-warm-500: #d4a34e;
+  --color-warm-600: #b8842e;
+  --color-warm-700: #9a6824;
+  --color-warm-800: #7d531e;
+  --color-warm-900: #664418;
+
+  --color-sage-50: #f5f8f4;
+  --color-sage-100: #e5ede3;
+  --color-sage-200: #cbdcc7;
+  --color-sage-300: #a8c4a2;
+  --color-sage-400: #84a98c;
+  --color-sage-500: #658b6e;
+  --color-sage-600: #4f6f57;
+  --color-sage-700: #415947;
+  --color-sage-800: #37483c;
+  --color-sage-900: #2f3d33;
+
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-fade-in: fade-in 0.4s ease-out;
+  --animate-scale-in: scale-in 0.3s ease-out;
+
+  @keyframes slide-up {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth theme transitions */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', 'Noto Serif SC', serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Use system sans-serif for UI elements */
+.font-sans, button, input, select, textarea {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 2px; }
+.dark ::-webkit-scrollbar-thumb { background: #57534e; }
+
+/* Card stack effect */
+.card-stack {
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.03),
+    0 1px 3px rgba(0,0,0,0.05),
+    0 4px 12px rgba(0,0,0,0.03);
+}
+.card-stack:hover {
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.03),
+    0 2px 6px rgba(0,0,0,0.06),
+    0 8px 24px rgba(0,0,0,0.05);
+}
+
+/* Editoral divider */
+.editorial-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, #d6d3d1, transparent);
+}
+
+/* ===== Theme System ===== */
+/* Glassmorphism — purple/pink tones */
+[data-theme="glass"] {
+  --color-warm-50: #f8f6ff;
+  --color-warm-100: #f0ecff;
+  --color-warm-200: #e0d9ff;
+  --color-warm-300: #c4b8ff;
+  --color-warm-400: #b09cff;
+  --color-warm-500: #a78bfa;
+  --color-warm-600: #8b6fe6;
+  --color-warm-700: #7c3aed;
+  --color-warm-800: #6d28d9;
+  --color-warm-900: #5b21b6;
+  --color-sage-50: #f5f3ff;
+  --color-sage-100: #ede9fe;
+  --color-sage-200: #ddd6fe;
+  --color-sage-300: #c4b5fd;
+  --color-sage-400: #a78bfa;
+  --color-sage-500: #8b5cf6;
+  --color-sage-600: #7c3aed;
+  --color-sage-700: #6d28d9;
+  --color-sage-800: #5b21b6;
+  --color-sage-900: #4c1d95;
+}
+
+/* Zen Minimal — warm paper + sage */
+[data-theme="zen"] {
+  --color-warm-50: #f8f6f0;
+  --color-warm-100: #efece4;
+  --color-warm-200: #e5e0d5;
+  --color-warm-300: #d5cec0;
+  --color-warm-400: #b8ae9a;
+  --color-warm-500: #9a8e78;
+  --color-warm-600: #8a7e68;
+  --color-warm-700: #7a6e58;
+  --color-warm-800: #6a5e48;
+  --color-warm-900: #5a4e38;
+  --color-sage-50: #f5f8f4;
+  --color-sage-100: #e5ede3;
+  --color-sage-200: #cbdcc7;
+  --color-sage-300: #a8c4a2;
+  --color-sage-400: #7a9e7e;
+  --color-sage-500: #6b8d6f;
+  --color-sage-600: #5a7a5e;
+  --color-sage-700: #4a6a4e;
+  --color-sage-800: #3a5a3e;
+  --color-sage-900: #2f3d33;
+}
+
+/* Cyberpunk Neon — dark + cyan/magenta */
+[data-theme="cyberpunk"] {
+  --color-warm-50: #0a0a1a;
+  --color-warm-100: #12122a;
+  --color-warm-200: #1a1a3a;
+  --color-warm-300: #2a2a5a;
+  --color-warm-400: #4040aa;
+  --color-warm-500: #00f0ff;
+  --color-warm-600: #ff00aa;
+  --color-warm-700: #00c8d4;
+  --color-warm-800: #00909e;
+  --color-warm-900: #8860ff;
+  --color-stone-50: #1a1a2e;
+  --color-stone-100: #22223a;
+  --color-stone-200: #2e2e42;
+  --color-stone-300: #3a3a4e;
+  --color-stone-400: #4a4a5a;
+  --color-stone-500: #5a5a6a;
+  --color-stone-600: #6a6a7a;
+  --color-stone-700: #8a8a9a;
+  --color-stone-800: #aaaaba;
+  --color-stone-900: #0d0d1a;
+  --color-stone-950: #060612;
+}
+
+/* Linear Corporate — dark + blue accent */
+[data-theme="linear"] {
+  --color-warm-50: #111111;
+  --color-warm-100: #141414;
+  --color-warm-200: #1a1a1a;
+  --color-warm-300: #222222;
+  --color-warm-400: #3a3a4a;
+  --color-warm-500: #5e6ad2;
+  --color-warm-600: #6a76e0;
+  --color-warm-700: #4a55b0;
+  --color-warm-800: #3a4590;
+  --color-warm-900: #2a3570;
+  --color-stone-50: #141414;
+  --color-stone-100: #1a1a1a;
+  --color-stone-200: #222222;
+  --color-stone-300: #2a2a2a;
+  --color-stone-400: #3a3a3a;
+  --color-stone-500: #4a4a4a;
+  --color-stone-600: #5a5a5a;
+  --color-stone-700: #7a7a7a;
+  --color-stone-800: #9a9a9a;
+  --color-stone-900: #0a0a0a;
+  --color-stone-950: #050505;
+}

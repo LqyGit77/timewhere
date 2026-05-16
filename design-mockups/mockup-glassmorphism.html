@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeWhere - Glassmorphism</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:linear-gradient(-45deg,#8B5CF6,#EC4899,#3B82F6,#8B5CF6);background-size:400% 400%;animation:bgShift 12s ease infinite;color:#1e1b4b}
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.glass{background:rgba(255,255,255,0.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:16px}
+.app-container{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:240px;background:rgba(15,0,45,0.4);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;border-right:1px solid rgba(255,255,255,0.1)}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-text{font-size:14px;font-weight:300;letter-spacing:4px;text-transform:uppercase;background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:20px;font-weight:600;color:rgba(255,255,255,0.9);margin-top:4px;letter-spacing:2px}
+.sidebar-nav{padding:20px 12px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.6);cursor:pointer;margin-bottom:4px;transition:all 0.2s}
+.nav-item:hover{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(255,255,255,0.15);color:#fff;box-shadow:0 0 20px rgba(167,139,250,0.15)}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:2px}
+/* Main */
+.main-content{flex:1;margin-left:240px;display:flex;flex-direction:column}
+/* Header */
+.header{height:64px;background:rgba(255,255,255,0.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:40}
+.header-title{font-size:13px;font-weight:500;color:rgba(255,255,255,0.7);letter-spacing:2px;text-transform:uppercase}
+.timer-glass{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.15);backdrop-filter:blur(12px);padding:8px 20px;border-radius:40px;border:1px solid rgba(255,255,255,0.2);font-size:12px;font-weight:500;color:rgba(255,255,255,0.9)}
+.timer-glass .dot{width:6px;height:6px;border-radius:50%;background:#f472b6;animation:glowPulse 1.5s infinite}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 4px #f472b6}50%{box-shadow:0 0 12px #f472b6,0 0 24px rgba(244,114,182,0.3)}}
+/* Content */
+.dashboard{padding:28px;max-width:1100px;margin:0 auto;width:100%}
+.section-title{font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+/* Hero */
+.hero{background:rgba(255,255,255,0.2);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:32px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;right:-50%;width:200px;height:200px;background:radial-gradient(circle,rgba(167,139,250,0.3),transparent);border-radius:50%;pointer-events:none}
+.hero-main{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.hero-number{font-size:56px;font-weight:300;color:#1e1b4b;line-height:1;letter-spacing:-2px}
+.hero-unit{font-size:16px;font-weight:400;color:rgba(30,27,75,0.6)}
+.hero-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:rgba(30,27,75,0.6)}
+.hero-badge-glass{background:rgba(255,255,255,0.3);backdrop-filter:blur(8px);padding:4px 16px;border-radius:40px;border:1px solid rgba(255,255,255,0.3);font-size:12px;font-weight:500;color:#1e1b4b}
+/* Goals */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.goal-glass{background:rgba(255,255,255,0.2);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:16px;padding:20px}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.goal-name{font-size:14px;font-weight:600;color:#1e1b4b}
+.goal-stats{font-size:13px;font-weight:500;color:rgba(30,27,75,0.5)}
+.goal-progress-bg{height:4px;background:rgba(255,255,255,0.3);border-radius:4px;margin-bottom:8px;overflow:hidden}
+.goal-progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#a78bfa,#f472b6)}
+.goal-progress-fill.exceed{background:linear-gradient(90deg,#f472b6,#ec4899)}
+.goal-remaining{font-size:11px;color:rgba(30,27,75,0.4)}
+.goal-remaining .pill{display:inline-block;background:rgba(255,255,255,0.25);backdrop-filter:blur(4px);padding:2px 10px;border-radius:20px;border:1px solid rgba(255,255,255,0.2)}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.chart-glass{background:rgba(255,255,255,0.2);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:16px;padding:20px}
+.chart-glass .title{font-size:11px;font-weight:600;color:rgba(30,27,75,0.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.pie-wrap{display:flex;align-items:center;gap:24px}
+.pie-svg{flex-shrink:0}
+.pie-legend{display:flex;flex-direction:column;gap:8px}
+.pie-legend .item{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(30,27,75,0.7);font-weight:500}
+.pie-legend .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+/* Bar */
+.bar-wrap{display:flex;gap:12px;align-items:stretch}
+.bar-y{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:rgba(30,27,75,0.3);padding-right:4px;text-align:right;min-width:20px}
+.bars-container{display:flex;align-items:flex-end;justify-content:space-between;flex:1;height:180px;padding-top:8px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.bar-glass-bar{width:36px;background:linear-gradient(180deg,#a78bfa,#f472b6);border-radius:6px 6px 2px 2px;min-height:4px;transition:height 0.3s}
+.bar-label{font-size:10px;color:rgba(30,27,75,0.4);font-weight:500}
+/* Ranking */
+.ranking-glass{background:rgba(255,255,255,0.2);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:16px;padding:20px;margin-bottom:28px}
+.ranking-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.ranking-row:last-child{border-bottom:none}
+.rank-num{font-size:14px;font-weight:600;color:rgba(30,27,75,0.3);width:24px;text-align:center}
+.rank-dot-g{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+.rank-app{flex:1;font-size:13px;font-weight:500;color:#1e1b4b}
+.rank-cat{font-size:10px;color:rgba(30,27,75,0.4);width:40px}
+.rank-dur{font-size:13px;font-weight:500;color:#1e1b4b;width:70px;text-align:right}
+.rank-pct{font-size:11px;color:rgba(30,27,75,0.4);width:36px;text-align:right}
+/* Decorative blobs */
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.blob-1{width:300px;height:300px;background:radial-gradient(circle,rgba(167,139,250,0.2),transparent);top:-80px;right:-60px}
+.blob-2{width:200px;height:200px;background:radial-gradient(circle,rgba(244,114,182,0.15),transparent);bottom:120px;left:-40px}
+.blob-3{width:250px;height:250px;background:radial-gradient(circle,rgba(96,165,250,0.15),transparent);bottom:-60px;right:20%}
+/* Bottom nav */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(15,0,45,0.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,0.15);z-index:100;padding:8px 0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:rgba(255,255,255,0.4);cursor:pointer;padding:4px 12px}
+.bottom-nav-item.active{color:#fff}
+.bottom-nav-item .icon{font-size:20px}
+.bottom-nav-item.active .icon{background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+/* Responsive */
+@media(max-width:1023px){.sidebar{display:none}.main-content{margin-left:0}.bottom-nav{display:block}.dashboard{padding:20px;padding-bottom:80px}}
+@media(max-width:639px){.goals-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.pie-wrap{flex-direction:column;align-items:flex-start}.hero-number{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">TimeWhere</div>
+      <div class="logo-sub">时间去哪了</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active">📊 概览</div>
+      <div class="nav-item">📝 记录</div>
+      <div class="nav-item">📅 日历</div>
+      <div class="nav-item">🎯 目标</div>
+      <div class="nav-item">⏱ 专注</div>
+      <div class="nav-item">📋 报告</div>
+    </nav>
+    <div class="sidebar-footer">让每一秒都有价值</div>
+  </aside>
+
+  <div class="main-content">
+    <header class="header">
+      <span class="header-title">Dashboard</span>
+      <div class="timer-glass">
+        <span class="dot"></span>
+        正在计时 · 02:34:15
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <section class="hero">
+        <div style="position:relative;z-index:1">
+          <div class="hero-main">
+            <span class="hero-number">6h 23m</span>
+            <span class="hero-unit">383 分钟</span>
+          </div>
+          <div class="hero-meta">
+            <span>共 8 个应用</span>
+            <span class="hero-badge-glass">较昨日 -6.6%</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">目标进度</h2>
+        <div class="goals-grid">
+          <div class="goal-glass">
+            <div class="goal-header"><span class="goal-name">微信</span><span class="goal-stats">48 / 60 min</span></div>
+            <div class="goal-progress-bg"><div class="goal-progress-fill" style="width:80%"></div></div>
+            <div class="goal-remaining"><span class="pill">剩余 12 min</span></div>
+          </div>
+          <div class="goal-glass">
+            <div class="goal-header"><span class="goal-name">抖音</span><span class="goal-stats">52 / 45 min</span></div>
+            <div class="goal-progress-bg"><div class="goal-progress-fill exceed" style="width:100%"></div></div>
+            <div class="goal-remaining"><span class="pill" style="color:#ec4899">超出 7 min</span></div>
+          </div>
+          <div class="goal-glass">
+            <div class="goal-header"><span class="goal-name">效率类</span><span class="goal-stats">85 / 120 min</span></div>
+            <div class="goal-progress-bg"><div class="goal-progress-fill" style="width:71%"></div></div>
+            <div class="goal-remaining"><span class="pill">剩余 35 min</span></div>
+          </div>
+          <div class="goal-glass">
+            <div class="goal-header"><span class="goal-name">学习类</span><span class="goal-stats">32 / 90 min</span></div>
+            <div class="goal-progress-bg"><div class="goal-progress-fill" style="width:36%"></div></div>
+            <div class="goal-remaining"><span class="pill">剩余 58 min</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="charts-grid">
+          <div class="chart-glass">
+            <div class="title">使用分布</div>
+            <div class="pie-wrap">
+              <svg class="pie-svg" width="170" height="170" viewBox="0 0 170 170">
+                <circle cx="85" cy="85" r="65" fill="none" stroke="#a78bfa" stroke-width="28" stroke-dasharray="142.9 408.4" stroke-dashoffset="0" transform="rotate(-90 85 85)"/>
+                <circle cx="85" cy="85" r="65" fill="none" stroke="#f472b6" stroke-width="28" stroke-dasharray="78.5 345.4" stroke-dashoffset="-142.9" transform="rotate(-90 85 85)"/>
+                <circle cx="85" cy="85" r="65" fill="none" stroke="#60a5fa" stroke-width="28" stroke-dasharray="61.3 345.4" stroke-dashoffset="-221.4" transform="rotate(-90 85 85)"/>
+                <circle cx="85" cy="85" r="65" fill="none" stroke="#34d399" stroke-width="28" stroke-dasharray="49.0 345.4" stroke-dashoffset="-282.7" transform="rotate(-90 85 85)"/>
+                <circle cx="85" cy="85" r="65" fill="none" stroke="#fbbf24" stroke-width="28" stroke-dasharray="69.4 345.4" stroke-dashoffset="-331.7" transform="rotate(-90 85 85)"/>
+                <circle cx="85" cy="85" r="40" fill="rgba(255,255,255,0.25)" stroke="rgba(255,255,255,0.3)" stroke-width="1" backdrop-filter="blur(4px)"/>
+                <text x="85" y="80" text-anchor="middle" fill="#1e1b4b" font-size="14" font-weight="600" font-family="Inter">6h 23m</text>
+                <text x="85" y="98" text-anchor="middle" fill="rgba(30,27,75,0.5)" font-size="10" font-family="Inter">总计</text>
+              </svg>
+              <div class="pie-legend">
+                <div class="item"><span class="dot" style="background:#a78bfa"></span>微信 28%</div>
+                <div class="item"><span class="dot" style="background:#f472b6"></span>Chrome 18%</div>
+                <div class="item"><span class="dot" style="background:#60a5fa"></span>抖音 15%</div>
+                <div class="item"><span class="dot" style="background:#34d399"></span>VS Code 12%</div>
+                <div class="item"><span class="dot" style="background:#fbbf24"></span>其他 27%</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-glass">
+            <div class="title">近 7 天趋势</div>
+            <div class="bar-wrap">
+              <div class="bar-y"><span>420</span><span>210</span><span>0</span></div>
+              <div style="flex:1">
+                <div class="bars-container">
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:105px"></div><span class="bar-label">周一</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:133px"></div><span class="bar-label">周二</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:124px"></div><span class="bar-label">周三</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:118px"></div><span class="bar-label">周四</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:164px"></div><span class="bar-label">周五</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:180px"></div><span class="bar-label">周六</span></div>
+                  <div class="bar-col"><div class="bar-glass-bar" style="height:152px"></div><span class="bar-label">周日</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">使用排行榜</h2>
+        <div class="ranking-glass">
+          <div class="ranking-row">
+            <span class="rank-num">01</span>
+            <span class="rank-dot-g" style="background:#a78bfa;color:#a78bfa"></span>
+            <span class="rank-app">微信</span>
+            <span class="rank-cat">社交</span>
+            <span class="rank-dur">107 min</span>
+            <span class="rank-pct">28%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">02</span>
+            <span class="rank-dot-g" style="background:#f472b6;color:#f472b6"></span>
+            <span class="rank-app">Chrome</span>
+            <span class="rank-cat">效率</span>
+            <span class="rank-dur">69 min</span>
+            <span class="rank-pct">18%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">03</span>
+            <span class="rank-dot-g" style="background:#60a5fa;color:#60a5fa"></span>
+            <span class="rank-app">抖音</span>
+            <span class="rank-cat">娱乐</span>
+            <span class="rank-dur">57 min</span>
+            <span class="rank-pct">15%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">04</span>
+            <span class="rank-dot-g" style="background:#34d399;color:#34d399"></span>
+            <span class="rank-app">VS Code</span>
+            <span class="rank-cat">效率</span>
+            <span class="rank-dur">46 min</span>
+            <span class="rank-pct">12%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">05</span>
+            <span class="rank-dot-g" style="background:#fbbf24;color:#fbbf24"></span>
+            <span class="rank-app">Bilibili</span>
+            <span class="rank-cat">娱乐</span>
+            <span class="rank-dur">38 min</span>
+            <span class="rank-pct">10%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">06</span>
+            <span class="rank-dot-g" style="background:#f97316;color:#f97316"></span>
+            <span class="rank-app">网易云音乐</span>
+            <span class="rank-cat">音乐</span>
+            <span class="rank-dur">27 min</span>
+            <span class="rank-pct">7%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">07</span>
+            <span class="rank-dot-g" style="background:#a855f7;color:#a855f7"></span>
+            <span class="rank-app">淘宝</span>
+            <span class="rank-cat">购物</span>
+            <span class="rank-dur">23 min</span>
+            <span class="rank-pct">6%</span>
+          </div>
+          <div class="ranking-row">
+            <span class="rank-num">08</span>
+            <span class="rank-dot-g" style="background:#06b6d4;color:#06b6d4"></span>
+            <span class="rank-app">知乎</span>
+            <span class="rank-cat">新闻</span>
+            <span class="rank-dur">16 min</span>
+            <span class="rank-pct">4%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-items">
+      <div class="bottom-nav-item active"><span class="icon">📊</span>概览</div>
+      <div class="bottom-nav-item"><span class="icon">📝</span>记录</div>
+      <div class="bottom-nav-item"><span class="icon">📅</span>日历</div>
+      <div class="bottom-nav-item"><span class="icon">🎯</span>目标</div>
+      <div class="bottom-nav-item"><span class="icon">⏱</span>专注</div>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

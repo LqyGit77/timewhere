@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(npx --version)",
+      "Bash(java --version)",
+      "Bash(npm view:*)",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(curl:*)",
+      "Bash(pkill -f \"vite --host 0.0.0.0\")",
+      "Read(//d/Claude Code/**)",
+      "Bash(find 'D:/Claude Code/.claude' -maxdepth 5 -iname *frontend*)",
+      "Bash(find 'D:/Claude Code/.claude' -maxdepth 3 -iname *.md)",
+      "Bash(npx skills:*)"
+    ]
+  }
+}

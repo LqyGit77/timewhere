@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeWhere - Nordic Warm</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:wght@400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f0ece4;color:#3d3935;font-family:'Inter',sans-serif;min-height:100vh;line-height:1.6}
+.app-container{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:220px;background:#f0ece4;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;border-right:1px solid rgba(61,57,53,0.06)}
+.sidebar-logo{padding:36px 28px 28px}
+.logo-nord{font-family:'DM Serif Display',Georgia,serif;font-size:20px;font-weight:400;color:#3d3935;letter-spacing:0.5px}
+.logo-nord-sub{font-size:10px;color:rgba(61,57,53,0.25);letter-spacing:4px;margin-top:4px;text-transform:uppercase}
+.sidebar-nav{padding:12px 12px;flex:1}
+.nav-item-nord{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;font-weight:400;color:rgba(61,57,53,0.4);cursor:pointer;border-radius:8px;transition:all 0.2s;margin-bottom:2px}
+.nav-item-nord:hover{color:#3d3935;background:rgba(61,57,53,0.04)}
+.nav-item-nord.active{color:#3d3935;background:rgba(122,155,181,0.08);font-weight:500}
+.nav-item-nord .dot-n{width:5px;height:5px;border-radius:50%;background:transparent;flex-shrink:0}
+.nav-item-nord.active .dot-n{background:#7a9bb5}
+.sidebar-footer{padding:24px 28px;border-top:1px solid rgba(61,57,53,0.04);font-size:10px;color:rgba(61,57,53,0.2);letter-spacing:1px}
+/* Main */
+.main-content{flex:1;margin-left:220px;display:flex;flex-direction:column}
+/* Header */
+.header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:1px solid rgba(61,57,53,0.06);background:rgba(240,236,228,0.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:40}
+.header-left{display:flex;align-items:center;gap:8px}
+.header-title-nord{font-size:13px;font-weight:500;color:rgba(61,57,53,0.25);letter-spacing:2px;text-transform:uppercase}
+.header-dot-n{width:5px;height:5px;border-radius:50%;background:#7a9bb5;opacity:0.5}
+.timer-nord{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(61,57,53,0.4);font-weight:400;letter-spacing:0.3px}
+.timer-nord .dot{width:5px;height:5px;border-radius:50%;background:#9ab5a8;opacity:0.7}
+.timer-nord .time{font-weight:500;color:#3d3935;font-variant-numeric:tabular-nums}
+/* Content */
+.dashboard{max-width:960px;margin:0 auto;padding:40px 36px 80px;width:100%}
+.section-title-nord{font-size:10px;font-weight:600;color:rgba(61,57,53,0.2);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px}
+/* Hero */
+.hero{background:#fff;padding:32px;margin-bottom:32px;box-shadow:0 1px 4px rgba(61,57,53,0.04);position:relative;border-radius:0}
+.hero-inner{display:flex;justify-content:space-between;align-items:flex-end}
+.hero-main{display:flex;align-items:baseline;gap:10px}
+.hero-number{font-family:'DM Serif Display',Georgia,serif;font-size:52px;font-weight:400;color:#3d3935;line-height:1}
+.hero-unit{font-size:15px;color:rgba(61,57,53,0.3);font-weight:300}
+.hero-meta{text-align:right}
+.hero-apps{font-size:13px;color:rgba(61,57,53,0.3);margin-bottom:4px}
+.hero-comp{font-size:12px;color:rgba(61,57,53,0.2);display:flex;align-items:center;gap:4px}
+.hero-comp .down{color:#7a9bb5;font-weight:500}
+/* Goals */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+.goal-nord{background:#fff;padding:20px 24px;box-shadow:0 1px 4px rgba(61,57,53,0.04)}
+.goal-header-nord{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.goal-name-nord{font-size:14px;font-weight:500;color:#3d3935;letter-spacing:0.3px}
+.goal-stats-nord{font-size:13px;font-weight:400;color:rgba(61,57,53,0.3)}
+.goal-stats-nord .num-n{color:#3d3935;font-weight:500}
+.goal-stats-nord .num-n.warn-n{color:#c07050}
+.goal-bar-nord{height:3px;background:rgba(61,57,53,0.06);margin-bottom:10px;overflow:hidden}
+.goal-bar-fill-nord{height:100%;background:#7a9bb5;transition:width 0.3s}
+.goal-bar-fill-nord.exceed-n{background:#c07050}
+.goal-footnote-nord{font-size:10px;color:rgba(61,57,53,0.2);letter-spacing:0.3px}
+.goal-footnote-nord .highlight{color:#7a9bb5}
+.goal-footnote-nord .warn-text{color:#c07050}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+.chart-nord{background:#fff;padding:24px;box-shadow:0 1px 4px rgba(61,57,53,0.04)}
+.chart-nord .c-title-n{font-size:9px;font-weight:600;color:rgba(61,57,53,0.2);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px}
+.pie-wrap{display:flex;align-items:center;gap:28px}
+.pie-legend-n{display:flex;flex-direction:column;gap:6px}
+.pie-legend-n .item{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(61,57,53,0.3)}
+.pie-legend-n .item .val{color:#3d3935}
+.pie-legend-n .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* Bars */
+.bar-wrap-n{display:flex;gap:8px}
+.bar-y-n{display:flex;flex-direction:column;justify-content:space-between;font-size:8px;color:rgba(61,57,53,0.12);text-align:right;min-width:18px;padding-bottom:20px}
+.bars-n{display:flex;align-items:flex-end;justify-content:space-between;flex:1;height:140px}
+.bar-col-n{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-n{width:32px;background:#7a9bb5;min-height:2px;border-radius:2px 2px 0 0}
+.bar-label-n{font-size:8px;color:rgba(61,57,53,0.15);letter-spacing:1px;text-transform:uppercase}
+/* Ranking */
+.ranking-nord{background:#fff;padding:8px 24px;box-shadow:0 1px 4px rgba(61,57,53,0.04);margin-bottom:32px}
+.ranking-row-n{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(61,57,53,0.04)}
+.ranking-row-n:last-child{border-bottom:none}
+.r-num-n{font-size:12px;font-weight:400;color:rgba(61,57,53,0.15);width:20px;text-align:center}
+.r-dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;opacity:0.6}
+.r-app-n{flex:1;font-size:13px;color:#3d3935;font-weight:400}
+.r-cat-n{font-size:9px;color:rgba(61,57,53,0.15);width:36px;letter-spacing:0.5px}
+.r-dur-n{font-size:13px;color:#3d3935;font-weight:500;width:60px;text-align:right}
+.r-pct-n{font-size:9px;color:rgba(61,57,53,0.15);width:32px;text-align:right}
+/* Decorative */
+.nord-ornament{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.nord-ornament .line{flex:1;height:1px;background:rgba(61,57,53,0.06)}
+.nord-ornament .diamond{width:5px;height:5px;background:rgba(61,57,53,0.08);transform:rotate(45deg);flex-shrink:0}
+/* Bottom nav */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(240,236,228,0.95);backdrop-filter:blur(8px);border-top:1px solid rgba(61,57,53,0.06);z-index:100;padding:8px 0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.bottom-nav-item-n{font-size:10px;color:rgba(61,57,53,0.2);cursor:pointer;padding:4px 16px;letter-spacing:1px;font-weight:400;position:relative}
+.bottom-nav-item-n.active{color:#7a9bb5;font-weight:500}
+.bottom-nav-item-n .bar-a{display:block;width:0;height:2px;background:#7a9bb5;margin:2px auto 0;transition:width 0.2s}
+.bottom-nav-item-n.active .bar-a{width:16px}
+/* Responsive */
+@media(max-width:1023px){.sidebar{display:none}.main-content{margin-left:0}.bottom-nav{display:block}.dashboard{padding:28px 20px 80px}.header{padding:0 20px}}
+@media(max-width:639px){.goals-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.hero-number{font-size:38px}.hero-inner{flex-direction:column;align-items:flex-start;gap:12px}.pie-wrap{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-nord">时间去哪了</div>
+      <div class="logo-nord-sub">TimeWhere</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item-nord active"><span class="dot-n"></span>概览</div>
+      <div class="nav-item-nord"><span class="dot-n"></span>记录</div>
+      <div class="nav-item-nord"><span class="dot-n"></span>日历</div>
+      <div class="nav-item-nord"><span class="dot-n"></span>目标</div>
+      <div class="nav-item-nord"><span class="dot-n"></span>专注</div>
+      <div class="nav-item-nord"><span class="dot-n"></span>报告</div>
+    </nav>
+    <div class="sidebar-footer">让每一秒都有价值</div>
+  </aside>
+
+  <div class="main-content">
+    <header class="header">
+      <div class="header-left">
+        <span class="header-dot-n"></span>
+        <span class="header-title-nord">Dashboard</span>
+      </div>
+      <div class="timer-nord">
+        <span class="dot"></span>
+        正在计时 · <span class="time">02:34:15</span>
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <section class="hero">
+        <div class="hero-inner">
+          <div>
+            <div class="hero-main">
+              <span class="hero-number">6h 23m</span>
+              <span class="hero-unit">383 min</span>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-apps">8 apps</div>
+            <div class="hero-comp"><span class="down">▼ 6.6%</span> vs yesterday</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="nord-ornament">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+        <h2 class="section-title-nord">目标进度</h2>
+        <div class="goals-grid">
+          <div class="goal-nord">
+            <div class="goal-header-nord"><span class="goal-name-nord">微信</span><span class="goal-stats-nord"><span class="num-n">48</span> / 60 min</span></div>
+            <div class="goal-bar-nord"><div class="goal-bar-fill-nord" style="width:80%"></div></div>
+            <div class="goal-footnote-nord"><span class="highlight">12 min</span> remaining</div>
+          </div>
+          <div class="goal-nord">
+            <div class="goal-header-nord"><span class="goal-name-nord">抖音</span><span class="goal-stats-nord"><span class="num-n warn-n">52</span> / 45 min</span></div>
+            <div class="goal-bar-nord"><div class="goal-bar-fill-nord exceed-n" style="width:100%"></div></div>
+            <div class="goal-footnote-nord"><span class="warn-text">exceeded by 7 min</span></div>
+          </div>
+          <div class="goal-nord">
+            <div class="goal-header-nord"><span class="goal-name-nord">效率类</span><span class="goal-stats-nord"><span class="num-n">85</span> / 120 min</span></div>
+            <div class="goal-bar-nord"><div class="goal-bar-fill-nord" style="width:71%"></div></div>
+            <div class="goal-footnote-nord"><span class="highlight">35 min</span> remaining</div>
+          </div>
+          <div class="goal-nord">
+            <div class="goal-header-nord"><span class="goal-name-nord">学习类</span><span class="goal-stats-nord"><span class="num-n">32</span> / 90 min</span></div>
+            <div class="goal-bar-nord"><div class="goal-bar-fill-nord" style="width:36%"></div></div>
+            <div class="goal-footnote-nord"><span class="highlight">58 min</span> remaining</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="nord-ornament">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-nord">
+            <div class="c-title-n">使用分布</div>
+            <div class="pie-wrap">
+              <svg width="150" height="150" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="58" fill="none" stroke="#7a9bb5" stroke-width="16" stroke-dasharray="127.4 236.8" stroke-dashoffset="0" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="#9ab5a8" stroke-width="16" stroke-dasharray="65.6 236.8" stroke-dashoffset="-127.4" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="#c4a882" stroke-width="16" stroke-dasharray="54.6 236.8" stroke-dashoffset="-193.0" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="#d4c5a9" stroke-width="16" stroke-dasharray="43.7 236.8" stroke-dashoffset="-247.6" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="58" fill="none" stroke="#c07050" stroke-width="16" stroke-dasharray="61.5 236.8" stroke-dashoffset="-291.3" transform="rotate(-90 75 75)"/>
+                <circle cx="75" cy="75" r="34" fill="#fff"/>
+              </svg>
+              <div class="pie-legend-n">
+                <div class="item"><span class="dot" style="background:#7a9bb5"></span><span class="val">微信</span> 28%</div>
+                <div class="item"><span class="dot" style="background:#9ab5a8"></span><span class="val">Chrome</span> 18%</div>
+                <div class="item"><span class="dot" style="background:#c4a882"></span><span class="val">抖音</span> 15%</div>
+                <div class="item"><span class="dot" style="background:#d4c5a9"></span><span class="val">VS Code</span> 12%</div>
+                <div class="item"><span class="dot" style="background:#c07050"></span><span class="val">其他</span> 27%</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-nord">
+            <div class="c-title-n">近 7 天趋势</div>
+            <div class="bar-wrap-n">
+              <div class="bar-y-n"><span>420</span><span>210</span><span>0</span></div>
+              <div style="flex:1">
+                <div class="bars-n">
+                  <div class="bar-col-n"><div class="bar-n" style="height:82px"></div><span class="bar-label-n">周一</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:103px"></div><span class="bar-label-n">周二</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:97px"></div><span class="bar-label-n">周三</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:92px"></div><span class="bar-label-n">周四</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:128px"></div><span class="bar-label-n">周五</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:140px"></div><span class="bar-label-n">周六</span></div>
+                  <div class="bar-col-n"><div class="bar-n" style="height:118px"></div><span class="bar-label-n">周日</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="nord-ornament">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+        <h2 class="section-title-nord">使用排行榜</h2>
+        <div class="ranking-nord">
+          <div class="ranking-row-n">
+            <span class="r-num-n">1</span>
+            <span class="r-dot-n" style="background:#7a9bb5"></span>
+            <span class="r-app-n">微信</span>
+            <span class="r-cat-n">社交</span>
+            <span class="r-dur-n">107</span>
+            <span class="r-pct-n">28%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">2</span>
+            <span class="r-dot-n" style="background:#9ab5a8"></span>
+            <span class="r-app-n">Chrome</span>
+            <span class="r-cat-n">效率</span>
+            <span class="r-dur-n">69</span>
+            <span class="r-pct-n">18%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">3</span>
+            <span class="r-dot-n" style="background:#c4a882"></span>
+            <span class="r-app-n">抖音</span>
+            <span class="r-cat-n">娱乐</span>
+            <span class="r-dur-n">57</span>
+            <span class="r-pct-n">15%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">4</span>
+            <span class="r-dot-n" style="background:#d4c5a9"></span>
+            <span class="r-app-n">VS Code</span>
+            <span class="r-cat-n">效率</span>
+            <span class="r-dur-n">46</span>
+            <span class="r-pct-n">12%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">5</span>
+            <span class="r-dot-n" style="background:#c07050"></span>
+            <span class="r-app-n">Bilibili</span>
+            <span class="r-cat-n">娱乐</span>
+            <span class="r-dur-n">38</span>
+            <span class="r-pct-n">10%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">6</span>
+            <span class="r-dot-n" style="background:#a8b5a0"></span>
+            <span class="r-app-n">网易云音乐</span>
+            <span class="r-cat-n">音乐</span>
+            <span class="r-dur-n">27</span>
+            <span class="r-pct-n">7%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">7</span>
+            <span class="r-dot-n" style="background:#b8a89a"></span>
+            <span class="r-app-n">淘宝</span>
+            <span class="r-cat-n">购物</span>
+            <span class="r-dur-n">23</span>
+            <span class="r-pct-n">6%</span>
+          </div>
+          <div class="ranking-row-n">
+            <span class="r-num-n">8</span>
+            <span class="r-dot-n" style="background:#c8b8a8"></span>
+            <span class="r-app-n">知乎</span>
+            <span class="r-cat-n">新闻</span>
+            <span class="r-dur-n">16</span>
+            <span class="r-pct-n">4%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-items">
+      <span class="bottom-nav-item-n active">概览<span class="bar-a"></span></span>
+      <span class="bottom-nav-item-n">记录<span class="bar-a"></span></span>
+      <span class="bottom-nav-item-n">日历<span class="bar-a"></span></span>
+      <span class="bottom-nav-item-n">目标<span class="bar-a"></span></span>
+      <span class="bottom-nav-item-n">专注<span class="bar-a"></span></span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>
